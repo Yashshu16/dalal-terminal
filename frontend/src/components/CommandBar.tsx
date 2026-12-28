@@ -22,6 +22,7 @@ const FUNCTION_KEYS: { key: string; label: string; view: ViewKey }[] = [
   { key: 'F7', label: 'PORT', view: 'portfolio' },
   { key: 'F8', label: 'MF', view: 'mf' },
   { key: 'F9', label: 'NEWS', view: 'news' },
+  { key: 'F10', label: 'SET', view: 'providers' },
 ];
 
 export const CommandBar: React.FC<CommandBarProps> = ({

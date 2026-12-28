@@ -1,8 +1,15 @@
 import type {
+  AiResponse,
+  BacktestResponse,
+  BacktestStrategy,
   CommandSuggestion,
+  CompareResponse,
+  DcfDefaults,
+  DcfResponse,
   FiiDiiResponse,
   HeatmapResponse,
   HistoryResponse,
+  MacroResponse,
   MfDetailResponse,
   MfSearchItem,
   NewsResponse,
@@ -11,6 +18,8 @@ import type {
   ParsedCommandResponse,
   PortfolioPosition,
   PortfolioResponse,
+  ProviderTestResult,
+  ProvidersState,
   ScreenerResponse,
   StockQuote,
 } from '../types/terminal';
@@ -94,4 +103,52 @@ export const api = {
   parseCommand: (q: string) => fetchJson<ParsedCommandResponse>(`/api/command?q=${encodeURIComponent(q)}`),
   suggestCommands: (q: string) =>
     fetchJson<{ suggestions: CommandSuggestion[] }>(`/api/command/suggest?q=${encodeURIComponent(q)}`),
+  getProviders: () => fetchJson<ProvidersState>('/api/providers'),
+  saveProvider: (id: string, body: { values: Record<string, string>; enabled: boolean; set_active: boolean }) =>
+    fetchJson<ProvidersState>(`/api/providers/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  activateProvider: (category: 'market_data' | 'ai_llm', provider_id: string) =>
+    fetchJson<ProvidersState>('/api/providers/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category, provider_id }),
+    }),
+  testProvider: (id: string) =>
+    fetchJson<ProviderTestResult>(`/api/providers/${encodeURIComponent(id)}/test`, { method: 'POST' }),
+  clearProvider: (id: string) =>
+    fetchJson<ProvidersState>(`/api/providers/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getMacro: () => fetchJson<MacroResponse>('/api/macro'),
+  getDcfDefaults: (symbol: string) => fetchJson<DcfDefaults>(`/api/dcf/${encodeURIComponent(symbol)}/defaults`),
+  calcDcf: (payload: DcfDefaults & { projection_years?: number }) =>
+    fetchJson<DcfResponse>('/api/dcf/calc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getBacktestStrategies: () => fetchJson<{ strategies: BacktestStrategy[] }>('/api/backtest/strategies'),
+  runBacktest: (payload: {
+    symbol: string;
+    strategy: string;
+    range: string;
+    initial_capital: number;
+    slippage_bps: number;
+  }) =>
+    fetchJson<BacktestResponse>('/api/backtest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getCompare: (symbols: string[], range: string) =>
+    fetchJson<CompareResponse>(
+      `/api/compare?symbols=${encodeURIComponent(symbols.join(','))}&range=${encodeURIComponent(range)}`
+    ),
+  askAi: (symbol: string, question: string) =>
+    fetchJson<AiResponse>('/api/ai/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol, question }),
+    }),
 };

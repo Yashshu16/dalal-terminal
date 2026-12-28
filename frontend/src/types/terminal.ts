@@ -8,6 +8,12 @@ export type ViewKey =
   | 'portfolio'
   | 'mf'
   | 'news'
+  | 'macro'
+  | 'dcf'
+  | 'backtest'
+  | 'compare'
+  | 'ai'
+  | 'providers'
   | 'help';
 
 export interface MarketSession {
@@ -291,4 +297,135 @@ export interface ParsedCommandResponse {
   symbol: string | null;
   function: string;
   message: string;
+}
+
+export interface ProviderTestResult {
+  ok: boolean;
+  latency_ms: number;
+  message: string;
+  tested_at?: number;
+}
+
+export interface ProviderItem {
+  id: string;
+  name: string;
+  category: 'market_data' | 'indian_broker' | 'paid_feed' | 'ai_llm';
+  pricing: string;
+  mode: string;
+  fields: string[];
+  docs_url: string;
+  description: string;
+  enabled: boolean;
+  configured: boolean;
+  values: Record<string, string>;
+  last_test: ProviderTestResult | null;
+}
+
+export interface ProvidersState {
+  active_market_provider: string;
+  active_ai_provider: string;
+  fallback_chain: string[];
+  storage_note: string;
+  providers: ProviderItem[];
+}
+
+export interface MacroResponse {
+  country: string;
+  source_provider: string;
+  data_source: string;
+  policy_rates: { label: string; value: string; delta: string; group: string }[];
+  series: Record<string, { label: string; points: { year: string; value: number }[]; data_source: string }>;
+  calendar: { event: string; country: string; impact: string; frequency: string }[];
+}
+
+export interface DcfDefaults {
+  symbol: string;
+  name: string;
+  sector: string;
+  current_price: number;
+  base_fcf_cr: number;
+  shares_cr: number;
+  net_debt_cr: number;
+  fcf_growth_pct: number;
+  wacc_pct: number;
+  terminal_growth_pct: number;
+}
+
+export interface DcfResponse {
+  inputs: DcfDefaults & { projection_years: number };
+  valuation: {
+    pv_fcf_cr: number;
+    terminal_value_cr: number;
+    pv_terminal_cr: number;
+    terminal_share_pct: number;
+    enterprise_value_cr: number;
+    equity_value_cr: number;
+    fair_value: number;
+    upside_pct: number;
+    verdict: string;
+  };
+  projections: { year: number; projected_fcf_cr: number; discount_factor: number; pv_fcf_cr: number }[];
+  sensitivity: { wacc_axis: number[]; tg_axis: number[]; matrix: number[][] };
+}
+
+export interface BacktestStrategy {
+  id: string;
+  name: string;
+  desc: string;
+}
+
+export interface BacktestResponse {
+  symbol: string;
+  strategy: string;
+  range: string;
+  data_source: string;
+  bars: number;
+  initial_capital: number;
+  final_equity: number;
+  slippage_bps: number;
+  metrics: {
+    total_return_pct: number;
+    buy_hold_return_pct: number;
+    alpha_pct: number;
+    cagr_pct: number;
+    sharpe_ratio: number;
+    max_drawdown_pct: number;
+    num_trades: number;
+    win_rate_pct: number;
+    profit_factor: number;
+  };
+  curve: { time: string; strategy: number; buy_hold: number }[];
+  trades: {
+    entry_date: string;
+    exit_date: string;
+    entry_price: number;
+    exit_price: number;
+    return_pct: number;
+    win: boolean;
+  }[];
+}
+
+export interface CompareResponse {
+  range: string;
+  series: { symbol: string; total_return_pct: number; points: { time: string; value: number }[]; data_source: string }[];
+  fundamentals: {
+    symbol: string;
+    name: string;
+    sector: string;
+    price: number;
+    change_pct: number;
+    total_return_pct: number;
+    pe_ratio: number;
+    pb_ratio: number;
+    roe_pct: number;
+    div_yield_pct: number;
+    beta: number;
+    market_cap_cr: number;
+  }[];
+}
+
+export interface AiResponse {
+  engine: string;
+  mode: string;
+  response: string;
 }

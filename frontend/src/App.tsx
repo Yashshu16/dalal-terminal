@@ -5,15 +5,21 @@ import { StatusBar } from './components/StatusBar';
 import { TopRibbon } from './components/TopRibbon';
 import { api, setLatencyListener } from './services/api';
 import type { IndexQuote, MarketSession, StockQuote, ViewKey } from './types/terminal';
+import { AiAnalystView } from './views/AiAnalystView';
+import { BacktestView } from './views/BacktestView';
+import { CompareView } from './views/CompareView';
+import { DcfView } from './views/DcfView';
 import { EquityView } from './views/EquityView';
 import { FiiDiiView } from './views/FiiDiiView';
 import { HeatmapView } from './views/HeatmapView';
 import { HelpView } from './views/HelpView';
+import { MacroView } from './views/MacroView';
 import { MutualFundsView } from './views/MutualFundsView';
 import { NewsView } from './views/NewsView';
 import { OptionsView } from './views/OptionsView';
 import { OverviewView } from './views/OverviewView';
 import { PortfolioView } from './views/PortfolioView';
+import { ProvidersView } from './views/ProvidersView';
 import { ScreenerView } from './views/ScreenerView';
 
 const FN_MAP: Record<string, ViewKey> = {
@@ -26,6 +32,7 @@ const FN_MAP: Record<string, ViewKey> = {
   F7: 'portfolio',
   F8: 'mf',
   F9: 'news',
+  F10: 'providers',
 };
 
 export default function App() {
@@ -212,6 +219,17 @@ export default function App() {
           {activeView === 'portfolio' && <PortfolioView onSelectSymbol={openEquity} />}
           {activeView === 'mf' && <MutualFundsView />}
           {activeView === 'news' && <NewsView />}
+          {activeView === 'macro' && <MacroView />}
+          {activeView === 'dcf' && <DcfView initialSymbol={activeSymbol} />}
+          {activeView === 'backtest' && <BacktestView initialSymbol={activeSymbol} />}
+          {activeView === 'compare' && <CompareView />}
+          {activeView === 'ai' && (
+            <AiAnalystView
+              initialSymbol={activeSymbol}
+              onOpenSettings={() => setActiveView('providers')}
+            />
+          )}
+          {activeView === 'providers' && <ProvidersView />}
           {activeView === 'help' && <HelpView onExecute={executeCommand} />}
         </main>
       </div>

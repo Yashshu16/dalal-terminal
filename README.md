@@ -30,7 +30,27 @@ DalalTerminal combines a keyboard-first, dark monospace Bloomberg-inspired termi
 | **Portfolio Risk Engine** | `PORT <GO>` (`F7`) | Editable holdings (`localStorage`), P&L, sector exposure, **Sharpe, Sortino, Beta vs NIFTY 50, Annualized Volatility, Max Drawdown, 95% Daily VaR**, normalized equity curve & correlation matrix |
 | **Mutual Funds Explorer** | `MF <GO>` (`F8`) | Search Indian AMFI schemes via free `api.mfapi.in`, interactive NAV area chart, and 1Y/3Y CAGR calculations |
 | **Indian Market News** | `NEWS <GO>` (`F9`) | Aggregated RSS wire from Economic Times, LiveMint, and Moneycontrol with source filtering |
+| **India Macro / RBI** | `MACRO <GO>` | Live World Bank API charts (GDP growth, CPI inflation, FX reserves, unemployment) + RBI policy rates & catalyst calendar |
+| **DCF Valuation Lab** | `<SYMBOL> DCF` | Interactive Discounted Cash Flow model with 5Y FCF schedule, Enterprise/Equity bridge, and **5×5 WACC vs Terminal Growth sensitivity matrix** |
+| **Strategy Backtester** | `<SYMBOL> BT` | No-look-ahead backtest lab (SMA Golden Cross, RSI Mean Reversion, MACD, Bollinger) vs Buy & Hold with slippage bps, Sharpe, Max DD & trade log |
+| **Multi-Stock Compare** | `CMP <GO>` | Overlay up to 4 Indian tickers/indices indexed to 100 with side-by-side valuation & beta comparison |
+| **AI / Quant Analyst** | `<SYMBOL> AI` | Grounded ₹0 deterministic research brief out-of-the-box, with optional BYOK Gemini / OpenAI / Groq or free local **Ollama** |
+| **BYO Paid / Live API Hub** | `SET <GO>` (`F10`) | Local-only, masked, gitignored provider manager to plug in your own broker, paid real-time data API, custom REST feed, or LLM key |
 | **Command Palette** | `/` or `Ctrl+K` | Autocomplete `<SYMBOL> <FUNC> <GO>` parser supporting aliases (`RIL`, `SBI`, `HDFC`, `NIFTY BANK`) |
+
+### DCF Valuation & Sensitivity Lab
+![DalalTerminal DCF Valuation Lab](docs/dcf.png)
+
+---
+
+## Bring Your Own Paid / Real-Time API (`F10 SET`)
+
+DalalTerminal ships at **₹0 spend** using free public feeds by default. If you ever want **institutional or real-time licensed feeds**, open **`SET <GO>` (`F10`)** to configure your own credentials locally—no code changes required:
+
+- **Indian Broker APIs:** Zerodha Kite Connect, Upstox Developer API v2, DhanHQ API, Angel One SmartAPI, Shoonya (Finvasia)
+- **Paid / Global Data Feeds:** Twelve Data, Alpha Vantage, Finnhub, TrueData / Global Datafeeds, or **any Custom REST Endpoint** (base URL + auth header + API key)
+- **Optional AI / LLM Engines:** Ollama (free local), Google Gemini API, OpenAI API, Groq Cloud API
+- **Security by Design:** Keys are saved **exclusively** to gitignored `backend/data/providers.local.json`, masked in all API responses, and never committed to Git. Live fallback priority chains gracefully degrade back to `public_free → SQLite Cache → Deterministic Snapshot` if an external provider fails.
 
 ---
 
@@ -141,6 +161,12 @@ Copy `.env.example` to `.env` if you want to customize settings:
 | `GET` | `/api/mf/search?q=...` | Search AMFI mutual funds (`api.mfapi.in`) |
 | `GET` | `/api/mf/{scheme_code}` | NAV history + 1Y/3Y CAGR |
 | `GET` | `/api/news` | Filtered Indian financial RSS news wire |
+| `GET` | `/api/macro` | Live World Bank India macro series + RBI policy rates |
+| `GET` / `POST` | `/api/dcf/{symbol}/defaults` · `/api/dcf/calc` | DCF intrinsic valuation & 5×5 sensitivity matrix |
+| `POST` | `/api/backtest` | No-look-ahead strategy backtester vs Buy & Hold |
+| `GET` | `/api/compare` | Normalized multi-asset comparison & factor matrix |
+| `POST` | `/api/ai/analyze` | Grounded ₹0 Quant Brief or configured BYOK / Ollama LLM |
+| `GET` / `PUT` / `POST` / `DELETE` | `/api/providers` | Local-only BYO Paid/Broker API & LLM registry with masking & live ping tests |
 | `WS` | `/ws/ticker` | Periodic live/snapshot benchmark ticker ribbon stream |
 
 ---

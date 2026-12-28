@@ -10,23 +10,27 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db.cache import SQLiteTTLCache
-from app.routers import analytics, funds_news, market
+from app.routers import analytics, funds_news, market, pro
 from app.services.fii_dii import FiiDiiService
+from app.services.macro import MacroService
 from app.services.market_data import MarketDataService, get_market_session
 from app.services.mutual_funds import MutualFundService
 from app.services.news_rss import NewsService
 from app.services.options_analytics import OptionsService
+from app.services.providers import ProviderRegistry
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     cache = SQLiteTTLCache(settings.cache_db_path)
     app.state.cache = cache
+    app.state.providers = ProviderRegistry()
     app.state.market = MarketDataService(cache)
     app.state.options = OptionsService(cache)
     app.state.fii_dii = FiiDiiService(cache)
     app.state.mf = MutualFundService(cache)
     app.state.news = NewsService(cache)
+    app.state.macro = MacroService(cache)
     yield
     cache.purge_expired()
 
@@ -42,13 +46,14 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
 app.include_router(market.router)
 app.include_router(analytics.router)
 app.include_router(funds_news.router)
+app.include_router(pro.router)
 
 
 @app.get("/")

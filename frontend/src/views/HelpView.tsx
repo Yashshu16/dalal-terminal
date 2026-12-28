@@ -12,6 +12,12 @@ const COMMANDS = [
   ['PORT <GO>', 'Portfolio Risk Engine (Sharpe, Sortino, Beta, VaR 95%, Correlation)'],
   ['MF <GO>', 'AMFI Mutual Fund Explorer & Historical NAV Chart (api.mfapi.in)'],
   ['NEWS <GO>', 'Indian Market RSS Wire (Economic Times, LiveMint, Moneycontrol)'],
+  ['MACRO <GO>', 'India GDP, CPI, Forex Reserves (World Bank API) & RBI Rates'],
+  ['DCF <GO>', 'Intrinsic DCF Valuation & 5×5 WACC vs Growth Sensitivity Matrix'],
+  ['BT <GO>', 'Strategy Backtester Lab (SMA Cross, RSI MR, MACD, Bollinger)'],
+  ['CMP <GO>', 'Multi-Stock Relative Performance & Factor Comparison (up to 4)'],
+  ['AI <GO>', 'Grounded Quant Research Brief & Optional Ollama / BYOK LLM'],
+  ['SET <GO>', 'BYO Paid / Live Broker API & LLM Key Hub (local-only, gitignored)'],
 ];
 
 export const HelpView: React.FC<{ onExecute: (cmd: string) => void }> = ({ onExecute }) => {

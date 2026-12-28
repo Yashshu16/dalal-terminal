@@ -3,11 +3,17 @@ import {
   Activity,
   BarChart3,
   Briefcase,
+  Calculator,
   Filter,
+  GitCompare,
+  Globe,
   Grid,
+  KeyRound,
   LayoutDashboard,
   Newspaper,
   PieChart,
+  PlaySquare,
+  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import type { StockQuote, ViewKey } from '../types/terminal';
@@ -21,16 +27,38 @@ interface SideRailProps {
   onSelectSymbol: (symbol: string) => void;
 }
 
-const NAV_ITEMS: { view: ViewKey; code: string; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { view: 'overview', code: 'TOP', label: 'Overview', icon: LayoutDashboard },
-  { view: 'equity', code: 'GP', label: 'Chart', icon: TrendingUp },
-  { view: 'options', code: 'OPT', label: 'F&O Chain', icon: Activity },
-  { view: 'fii', code: 'FII', label: 'FII / DII', icon: BarChart3 },
-  { view: 'heatmap', code: 'MAP', label: 'Heatmap', icon: Grid },
-  { view: 'screener', code: 'SCR', label: 'Screener', icon: Filter },
-  { view: 'portfolio', code: 'PORT', label: 'Portfolio', icon: Briefcase },
-  { view: 'mf', code: 'MF', label: 'Mutual Funds', icon: PieChart },
-  { view: 'news', code: 'NEWS', label: 'News Wire', icon: Newspaper },
+const GROUPS: {
+  title: string;
+  items: { view: ViewKey; code: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
+}[] = [
+  {
+    title: 'MARKETS',
+    items: [
+      { view: 'overview', code: 'TOP', label: 'Overview', icon: LayoutDashboard },
+      { view: 'equity', code: 'GP', label: 'Chart', icon: TrendingUp },
+      { view: 'options', code: 'OPT', label: 'F&O Chain', icon: Activity },
+      { view: 'fii', code: 'FII', label: 'FII / DII', icon: BarChart3 },
+      { view: 'heatmap', code: 'MAP', label: 'Heatmap', icon: Grid },
+      { view: 'screener', code: 'SCR', label: 'Screener', icon: Filter },
+      { view: 'mf', code: 'MF', label: 'Mutual Funds', icon: PieChart },
+      { view: 'news', code: 'NEWS', label: 'News Wire', icon: Newspaper },
+    ],
+  },
+  {
+    title: 'QUANT & MACRO',
+    items: [
+      { view: 'portfolio', code: 'PORT', label: 'Portfolio', icon: Briefcase },
+      { view: 'macro', code: 'MACRO', label: 'Macro / RBI', icon: Globe },
+      { view: 'dcf', code: 'DCF', label: 'DCF Lab', icon: Calculator },
+      { view: 'backtest', code: 'BT', label: 'Backtester', icon: PlaySquare },
+      { view: 'compare', code: 'CMP', label: 'Compare', icon: GitCompare },
+      { view: 'ai', code: 'AI', label: 'AI Analyst', icon: Sparkles },
+    ],
+  },
+  {
+    title: 'SYSTEM',
+    items: [{ view: 'providers', code: 'SET', label: 'API Keys', icon: KeyRound }],
+  },
 ];
 
 export const SideRail: React.FC<SideRailProps> = ({
@@ -42,31 +70,39 @@ export const SideRail: React.FC<SideRailProps> = ({
 }) => {
   return (
     <aside className="hidden lg:flex w-48 shrink-0 flex-col border-r border-terminal-border bg-[#090d13] overflow-hidden">
-      {/* Modules */}
-      <div className="border-b border-terminal-border p-1.5">
-        <div className="num px-2 py-1 text-[9px] font-bold tracking-[0.18em] text-terminal-dim">MODULES</div>
-        <div className="space-y-0.5">
-          {NAV_ITEMS.map(({ view, code, label, icon: Icon }) => {
-            const active = activeView === view;
-            return (
-              <button
-                key={view}
-                onClick={() => onNavigate(view)}
-                className={`flex w-full items-center justify-between px-2 py-1.5 text-[11px] transition-colors border-l-2 ${
-                  active
-                    ? 'border-terminal-amber bg-terminal-amber/10 text-terminal-amber font-semibold'
-                    : 'border-transparent text-terminal-muted hover:bg-terminal-hover hover:text-terminal-text'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{label}</span>
-                </span>
-                <span className={`num text-[9px] ${active ? 'text-terminal-amber' : 'text-terminal-dim'}`}>{code}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Grouped Modules */}
+      <div className="border-b border-terminal-border p-1.5 overflow-y-auto max-h-[60%] space-y-2">
+        {GROUPS.map((group) => (
+          <div key={group.title}>
+            <div className="num px-2 py-0.5 text-[8.5px] font-bold tracking-[0.18em] text-terminal-dim">
+              {group.title}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map(({ view, code, label, icon: Icon }) => {
+                const active = activeView === view;
+                return (
+                  <button
+                    key={view}
+                    onClick={() => onNavigate(view)}
+                    className={`flex w-full items-center justify-between px-2 py-1 text-[10.5px] transition-colors border-l-2 ${
+                      active
+                        ? 'border-terminal-amber bg-terminal-amber/10 text-terminal-amber font-semibold'
+                        : 'border-transparent text-terminal-muted hover:bg-terminal-hover hover:text-terminal-text'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{label}</span>
+                    </span>
+                    <span className={`num text-[8.5px] ${active ? 'text-terminal-amber' : 'text-terminal-dim'}`}>
+                      {code}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Live Watchlist */}

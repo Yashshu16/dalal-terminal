@@ -18,6 +18,13 @@ FUNCTION_CODES: dict[str, dict[str, str]] = {
     "PORT": {"view": "portfolio", "desc": "Portfolio Risk Engine (Sharpe, Beta, VaR, Correlation)"},
     "MF": {"view": "mf", "desc": "AMFI Mutual Fund Explorer & NAV History (mfapi.in)"},
     "NEWS": {"view": "news", "desc": "Live Indian Market News Wire (ET / Mint / Moneycontrol)"},
+    "MACRO": {"view": "macro", "desc": "India Macroeconomics (World Bank GDP, CPI, FX, RBI Rates)"},
+    "DCF": {"view": "dcf", "desc": "Intrinsic DCF Valuation & 5x5 Sensitivity Matrix"},
+    "BT": {"view": "backtest", "desc": "Strategy Backtester Lab (SMA / RSI / MACD / Bollinger)"},
+    "CMP": {"view": "compare", "desc": "Multi-Stock Relative Performance & Factor Comparison"},
+    "AI": {"view": "ai", "desc": "Grounded Quant Research Brief & BYOK/Ollama AI Analyst"},
+    "SET": {"view": "providers", "desc": "Data Sources & BYO Paid/Broker API Manager"},
+    "API": {"view": "providers", "desc": "Alias for SET — Configure Paid/Broker API Keys"},
     "HELP": {"view": "help", "desc": "Command Reference & Keyboard Shortcuts"},
 }
 
