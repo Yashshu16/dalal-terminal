@@ -13,9 +13,10 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 import httpx
+
+from app.services.security import restrict_file_permissions, validate_external_url
 
 CONFIG_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "providers.local.json"
 _LOCK = threading.Lock()
@@ -24,12 +25,12 @@ PROVIDER_CATALOG: list[dict[str, Any]] = [
     # Default Free Tier
     {
         "id": "public_free",
-        "name": "DalalTerminal Free Stack (yfinance + NSE + mfapi.in + RSS)",
+        "name": "MintGrid Free Stack (yfinance + NSE + mfapi.in + RSS)",
         "category": "market_data",
         "pricing": "Free (₹0)",
         "mode": "default",
         "fields": [],
-        "docs_url": "https://github.com/Yashshu16/dalal-terminal#free-data-sources--fallback-design",
+        "docs_url": "https://github.com/Yashshu16/mintgrid#free-data-sources--fallback-design",
         "description": "Zero-key public feeds with SQLite WAL TTL caching and offline snapshot fallback.",
     },
     # Indian Broker APIs (BYO-Key)
@@ -131,7 +132,7 @@ PROVIDER_CATALOG: list[dict[str, Any]] = [
         "pricing": "User-supplied endpoint",
         "mode": "byok",
         "fields": ["base_url", "api_key", "header_name"],
-        "docs_url": "https://github.com/Yashshu16/dalal-terminal#readme",
+        "docs_url": "https://github.com/Yashshu16/mintgrid#readme",
         "description": "Plug in any custom market-data HTTP API or self-hosted bridge URL.",
     },
     # AI / LLM Providers (Optional, Fincept-style BYOK + Local Ollama)
@@ -153,7 +154,7 @@ PROVIDER_CATALOG: list[dict[str, Any]] = [
         "mode": "byok",
         "fields": ["api_key", "model"],
         "docs_url": "https://ai.google.dev/",
-        "description": "Optional AI research analyst grounded on live DalalTerminal data.",
+        "description": "Optional AI research analyst grounded on live MintGrid data.",
     },
     {
         "id": "openai",
@@ -189,11 +190,8 @@ def _mask_secret(value: str) -> str:
     return f"{value[:2]}{'•' * (len(value) - 6)}{value[-4:]}"
 
 
-def _is_safe_http_url(url: str) -> bool:
-    if not url:
-        return False
-    parsed = urlparse(url)
-    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+def _is_safe_http_url(url: str, allow_local: bool = False) -> bool:
+    return validate_external_url(url, allow_local=allow_local)
 
 
 class ProviderRegistry:
@@ -216,6 +214,7 @@ class ProviderRegistry:
         with _LOCK:
             self.config_path.parent.mkdir(parents=True, exist_ok=True)
             self.config_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+            restrict_file_permissions(self.config_path)
 
     def get_public_state(self) -> dict[str, Any]:
         raw = self._read_raw()
@@ -291,8 +290,8 @@ class ProviderRegistry:
                 # Ignore masked placeholder echoes so users can save without retyping secrets
                 if field in SECRET_FIELDS and "•" in incoming:
                     continue
-                if field == "base_url" and incoming and not _is_safe_http_url(incoming):
-                    raise ValueError("base_url must be a valid http:// or https:// URL")
+                if field == "base_url" and incoming and not _is_safe_http_url(incoming, allow_local=(provider_id == "ollama")):
+                    raise ValueError("base_url must be a safe public http:// or https:// URL (metadata/internal IPs blocked)")
                 current[field] = incoming
 
         current["enabled"] = bool(enabled)
@@ -371,15 +370,15 @@ class ProviderRegistry:
                     msg = "Finnhub live quote verified." if ok else f"HTTP {r.status_code}: check token."
                 elif provider_id == "ollama":
                     base = (creds.get("base_url") or "http://127.0.0.1:11434").rstrip("/")
-                    if not _is_safe_http_url(base):
+                    if not _is_safe_http_url(base, allow_local=True):
                         raise ValueError("Invalid Ollama URL")
                     r = httpx.get(f"{base}/api/tags", timeout=3.0)
                     ok = r.status_code == 200
                     msg = "Local Ollama daemon reachable." if ok else f"Ollama returned HTTP {r.status_code}."
                 elif provider_id == "custom_rest":
                     base = creds.get("base_url", "")
-                    if not _is_safe_http_url(base):
-                        raise ValueError("Enter a valid http:// or https:// base_url")
+                    if not _is_safe_http_url(base, allow_local=False):
+                        raise ValueError("Enter a safe public http:// or https:// base_url")
                     hdr_name = creds.get("header_name") or "Authorization"
                     key = creds.get("api_key", "")
                     headers = {hdr_name: key} if key else {}

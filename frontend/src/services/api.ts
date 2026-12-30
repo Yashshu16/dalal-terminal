@@ -32,9 +32,16 @@ export function setLatencyListener(cb: (ms: number) => void): void {
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const start = performance.now();
-  const res = await fetch(url, init);
+  const res = await fetch(url, { credentials: 'same-origin', ...init });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ${url}`);
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errBody = (await res.json()) as { detail?: string };
+      if (errBody.detail) detail = errBody.detail;
+    } catch {
+      // keep status text
+    }
+    throw new Error(detail);
   }
   const data = (await res.json()) as T;
   if (onLatencyMeasured) {
@@ -88,7 +95,6 @@ export const api = {
     );
   },
   getFiiDii: () => fetchJson<FiiDiiResponse>('/api/fii-dii'),
-  getDefaultPortfolio: () => fetchJson<PortfolioResponse>('/api/portfolio/default'),
   analyzePortfolio: (positions: PortfolioPosition[]) =>
     fetchJson<PortfolioResponse>('/api/portfolio/analyze', {
       method: 'POST',
@@ -151,4 +157,32 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ symbol, question }),
     }),
+  getAuthStatus: () =>
+    fetchJson<{
+      auth_enabled: boolean;
+      force_https: boolean;
+      debug: boolean;
+      needs_setup: boolean;
+      user: { id: number; username: string; is_admin: boolean } | null;
+    }>('/api/auth/status'),
+  login: (username: string, password: string) =>
+    fetchJson<{ user: { id: number; username: string; is_admin: boolean } }>('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    }),
+  register: (username: string, password: string) =>
+    fetchJson<{ user: { id: number; username: string; is_admin: boolean } }>('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    }),
+  logout: () => fetchJson<{ message: string }>('/api/auth/logout', { method: 'POST' }),
+  listBackups: () =>
+    fetchJson<{ backups: { file: string; size_bytes: number; created_at: string }[] }>('/api/admin/backups'),
+  runBackup: () =>
+    fetchJson<{
+      created: { file: string; size_bytes: number }[];
+      backups: { file: string; size_bytes: number; created_at: string }[];
+    }>('/api/admin/backup', { method: 'POST' }),
 };

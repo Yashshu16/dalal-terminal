@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import type { PortfolioPosition, PortfolioResponse } from '../types/terminal';
 import { deltaColor, fmtInr, fmtNum, fmtSignedPct } from '../utils/format';
 
-const STORAGE_KEY = 'dalal_terminal_portfolio_v1';
+const STORAGE_KEY = 'mintgrid_portfolio_v1';
 
 const DEFAULT_POSITIONS: PortfolioPosition[] = [
   { symbol: 'RELIANCE', qty: 40, avg_price: 1210 },

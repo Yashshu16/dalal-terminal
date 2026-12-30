@@ -24,8 +24,8 @@ export const TopRibbon: React.FC<TopRibbonProps> = ({
     <div className="flex h-8 w-full items-center border-b border-terminal-border bg-[#080b10] text-[11px] select-none overflow-hidden">
       {/* Brand Badge */}
       <div className="flex h-full shrink-0 items-center gap-2 border-r border-terminal-border bg-terminal-amber px-3 font-bold tracking-wider text-black">
-        <span className="num text-[11px]">DT</span>
-        <span className="hidden sm:inline text-[10px] tracking-[0.16em]">DALAL TERMINAL</span>
+        <span className="num text-[11px]">MG</span>
+        <span className="hidden sm:inline text-[10px] tracking-[0.18em]">MINTGRID</span>
       </div>
 
       {/* Market Session Pill */}

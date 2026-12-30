@@ -76,7 +76,7 @@ class NewsService:
         else:
             items = []
             if settings.data_mode.lower() != "demo":
-                headers = {"User-Agent": "Mozilla/5.0 DalalTerminal/1.0"}
+                headers = {"User-Agent": "Mozilla/5.0 MintGrid/2.1"}
                 with httpx.Client(headers=headers, timeout=4.0, follow_redirects=True) as client:
                     for feed_name, url in RSS_FEEDS:
                         try:

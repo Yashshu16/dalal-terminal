@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app.data.indian_universe import resolve_symbol
 from app.services.ai_analyst import run_ai_query
 from app.services.backtester import SUPPORTED_STRATEGIES, run_backtest
 from app.services.dcf import compute_dcf, default_dcf_inputs
+from app.services.security import require_admin_or_local
 
 router = APIRouter(prefix="/api", tags=["pro-quant-byok"])
 
@@ -23,11 +24,11 @@ class ProviderActivateRequest(BaseModel):
 
 
 class DcfRequest(BaseModel):
-    symbol: str = "RELIANCE"
-    current_price: float = Field(..., gt=0)
-    base_fcf_cr: float = Field(..., gt=0)
-    shares_cr: float = Field(..., gt=0)
-    net_debt_cr: float = 0.0
+    symbol: str = Field(default="RELIANCE", min_length=1, max_length=20, pattern=r"^[A-Za-z0-9&._-]+$")
+    current_price: float = Field(..., gt=0, le=10_000_000)
+    base_fcf_cr: float = Field(..., gt=0, le=100_000_000)
+    shares_cr: float = Field(..., gt=0, le=10_000_000)
+    net_debt_cr: float = Field(default=0.0, ge=-50_000_000, le=50_000_000)
     fcf_growth_pct: float = Field(..., ge=-20, le=60)
     wacc_pct: float = Field(..., ge=4, le=30)
     terminal_growth_pct: float = Field(..., ge=0, le=10)
@@ -35,27 +36,35 @@ class DcfRequest(BaseModel):
 
 
 class BacktestRequest(BaseModel):
-    symbol: str = "RELIANCE"
-    strategy: str = "SMA_CROSS"
-    range: str = "2Y"
-    initial_capital: float = Field(default=100000.0, gt=0)
+    symbol: str = Field(default="RELIANCE", min_length=1, max_length=20, pattern=r"^[A-Za-z0-9&._-]+$")
+    strategy: str = Field(default="SMA_CROSS", min_length=1, max_length=24)
+    range: str = Field(default="2Y", pattern="^(6M|1Y|2Y|5Y|6m|1y|2y|5y)$")
+    initial_capital: float = Field(default=100000.0, gt=0, le=1_000_000_000)
     slippage_bps: float = Field(default=10.0, ge=0, le=200)
 
 
 class AiQueryRequest(BaseModel):
-    symbol: str = "NIFTY50"
+    symbol: str = Field(default="NIFTY50", min_length=1, max_length=20, pattern=r"^[A-Za-z0-9&._-]+$")
     question: str = Field(default="Give me a concise executive summary.", max_length=600)
 
 
-# --- BYO-API Provider Hub ---
+# --- BYO-API Provider Hub (locked to Admin or Loopback) ---
 
 @router.get("/providers")
-def list_providers(request: Request) -> dict[str, object]:
+def list_providers(
+    request: Request,
+    _: dict[str, object] = Depends(require_admin_or_local),
+) -> dict[str, object]:
     return request.app.state.providers.get_public_state()
 
 
 @router.put("/providers/{provider_id}")
-def save_provider(provider_id: str, body: ProviderSaveRequest, request: Request) -> dict[str, object]:
+def save_provider(
+    provider_id: str,
+    body: ProviderSaveRequest,
+    request: Request,
+    _: dict[str, object] = Depends(require_admin_or_local),
+) -> dict[str, object]:
     try:
         return request.app.state.providers.save_provider(
             provider_id=provider_id,
@@ -68,7 +77,11 @@ def save_provider(provider_id: str, body: ProviderSaveRequest, request: Request)
 
 
 @router.post("/providers/activate")
-def activate_provider(body: ProviderActivateRequest, request: Request) -> dict[str, object]:
+def activate_provider(
+    body: ProviderActivateRequest,
+    request: Request,
+    _: dict[str, object] = Depends(require_admin_or_local),
+) -> dict[str, object]:
     try:
         return request.app.state.providers.set_active_provider(body.category, body.provider_id)
     except ValueError as exc:
@@ -76,7 +89,11 @@ def activate_provider(body: ProviderActivateRequest, request: Request) -> dict[s
 
 
 @router.post("/providers/{provider_id}/test")
-def test_provider(provider_id: str, request: Request) -> dict[str, object]:
+def test_provider(
+    provider_id: str,
+    request: Request,
+    _: dict[str, object] = Depends(require_admin_or_local),
+) -> dict[str, object]:
     try:
         return request.app.state.providers.test_provider(provider_id)
     except ValueError as exc:
@@ -84,7 +101,11 @@ def test_provider(provider_id: str, request: Request) -> dict[str, object]:
 
 
 @router.delete("/providers/{provider_id}")
-def clear_provider(provider_id: str, request: Request) -> dict[str, object]:
+def clear_provider(
+    provider_id: str,
+    request: Request,
+    _: dict[str, object] = Depends(require_admin_or_local),
+) -> dict[str, object]:
     try:
         return request.app.state.providers.clear_provider(provider_id)
     except ValueError as exc:

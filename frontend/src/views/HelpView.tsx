@@ -66,13 +66,13 @@ export const HelpView: React.FC<{ onExecute: (cmd: string) => void }> = ({ onExe
             ₹0 ZERO-COST OPEN-SOURCE ARCHITECTURE
           </div>
           <p>
-            DalalTerminal runs completely locally with <strong className="text-terminal-text">zero paid API keys</strong>:
+            MintGrid runs completely locally with <strong className="text-terminal-text">zero paid API keys</strong>:
             FastAPI + SQLite TTL cache + yfinance (`.NS`/`.BO`), public NSE endpoints, `api.mfapi.in`, and RSS news feeds,
             paired with deterministic offline snapshot fallbacks so every chart and analytics module works reliably even
             outside market hours or offline.
           </p>
           <p className="text-[10px] text-terminal-amber/90">
-            Disclaimer: Intended strictly for educational, portfolio, and personal research use. DalalTerminal does not
+            Disclaimer: Intended strictly for educational, portfolio, and personal research use. MintGrid does not
             provide investment advice or redistribute licensed commercial exchange feeds.
           </p>
         </div>

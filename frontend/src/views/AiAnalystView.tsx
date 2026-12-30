@@ -163,7 +163,7 @@ export const AiAnalystView: React.FC<AiAnalystViewProps> = ({ initialSymbol = 'R
               ₹0 DEFAULT LOCAL QUANT BRIEF · OPTIONAL BYOK / OLLAMA LLM
             </div>
             <p className="text-[11px] text-terminal-muted max-w-xl mx-auto">
-              Every response is grounded directly in live/cached DalalTerminal data (OHLCV trend, RSI, valuation ratios,
+              Every response is grounded directly in live/cached MintGrid data (OHLCV trend, RSI, valuation ratios,
               F&O PCR & Max Pain, and FII/DII flows). Click <strong>ANALYZE</strong> to run instantly at zero cost, or
               add Ollama / Gemini / OpenAI / Groq in <strong>F10 SET</strong>.
             </p>

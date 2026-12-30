@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AuthGate } from './components/AuthGate';
 import { CommandBar } from './components/CommandBar';
 import { SideRail } from './components/SideRail';
 import { StatusBar } from './components/StatusBar';
@@ -165,6 +166,7 @@ export default function App() {
   }, []);
 
   return (
+    <AuthGate>
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-terminal-bg text-terminal-text">
       <TopRibbon
         ticks={ticks}
@@ -241,5 +243,6 @@ export default function App() {
         dataSource={dataSource}
       />
     </div>
+    </AuthGate>
   );
 }

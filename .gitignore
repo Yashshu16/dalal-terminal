@@ -28,6 +28,8 @@ backend/data/
 .env
 .env.local
 .env.*.local
+*.local.json
+.session_secret
 *.pem
 *.key
 

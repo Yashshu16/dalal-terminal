@@ -27,6 +27,7 @@ export const ProvidersView: React.FC = () => {
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [backups, setBackups] = useState<{ file: string; size_bytes: number; created_at: string }[]>([]);
 
   const load = () => {
     api.getProviders().then((s) => {
@@ -37,6 +38,20 @@ export const ProvidersView: React.FC = () => {
       }
       setDrafts(next);
     });
+    api.listBackups().then((b) => setBackups(b.backups)).catch(() => {});
+  };
+
+  const handleBackupNow = async () => {
+    setBusyId('backup');
+    try {
+      const res = await api.runBackup();
+      setBackups(res.backups);
+      setNotice(`Backup created (${res.created.length} database snapshot(s) saved in gitignored backend/data/backups/).`);
+    } catch (err) {
+      setNotice(`Backup failed: ${String(err)}`);
+    } finally {
+      setBusyId(null);
+    }
   };
 
   useEffect(() => {
@@ -314,6 +329,39 @@ export const ProvidersView: React.FC = () => {
           </div>
         );
       })}
+
+      {/* Security & Daily Database Backups Panel */}
+      <div className="terminal-panel p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="num text-[10px] font-bold tracking-[0.14em] text-terminal-green">
+              SECURITY HARDENING & DAILY SQLITE BACKUPS
+            </h2>
+            <p className="text-[10px] text-terminal-dim">
+              scrypt password hashing · HMAC HttpOnly sessions · 5/min anti-bot login limit · SSRF guard · masked secrets · 7-day auto-rotated backups
+            </p>
+          </div>
+          <button
+            disabled={busyId === 'backup'}
+            onClick={handleBackupNow}
+            className="num border border-terminal-green/50 bg-terminal-green/10 px-2.5 py-1 text-[10px] font-bold text-terminal-green hover:bg-terminal-green/20"
+          >
+            {busyId === 'backup' ? 'BACKING UP...' : 'RUN BACKUP NOW'}
+          </button>
+        </div>
+        {backups.length > 0 ? (
+          <div className="num grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[9.5px] text-terminal-muted">
+            {backups.slice(0, 6).map((b) => (
+              <div key={b.file} className="border border-terminal-border bg-terminal-panel2 px-2 py-1 flex justify-between gap-2">
+                <span className="truncate text-terminal-text">{b.file}</span>
+                <span className="shrink-0 text-terminal-cyan">{Math.max(1, Math.round(b.size_bytes / 1024))} KB</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="num text-[10px] text-terminal-dim">No backups recorded yet. Click RUN BACKUP NOW to create a verified SQLite snapshot.</div>
+        )}
+      </div>
     </div>
   );
 };

@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "Starting DalalTerminal (₹0 zero-key local mode)..."
+echo "Starting MintGrid (₹0 zero-key local mode)..."
 
 if [ ! -d "$ROOT/backend/.venv" ]; then
   python3 -m venv "$ROOT/backend/.venv"

@@ -1,1 +1,1 @@
-"""DalalTerminal backend package."""
+"""MintGrid backend package."""

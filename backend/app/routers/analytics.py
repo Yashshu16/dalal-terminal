@@ -11,13 +11,13 @@ router = APIRouter(prefix="/api", tags=["analytics"])
 
 
 class PositionInput(BaseModel):
-    symbol: str = Field(..., min_length=1, max_length=24)
-    qty: float = Field(..., gt=0)
-    avg_price: float = Field(..., gt=0)
+    symbol: str = Field(..., min_length=1, max_length=20, pattern=r"^[A-Za-z0-9&._-]+$")
+    qty: float = Field(..., gt=0, le=1_000_000)
+    avg_price: float = Field(..., gt=0, le=10_000_000)
 
 
 class PortfolioRequest(BaseModel):
-    positions: list[PositionInput]
+    positions: list[PositionInput] = Field(..., max_length=100)
 
 
 @router.get("/options/{symbol}")

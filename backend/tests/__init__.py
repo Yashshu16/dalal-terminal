@@ -1,1 +1,1 @@
-"""Automated tests for DalalTerminal backend."""
+"""Automated tests for MintGrid backend."""

@@ -69,7 +69,7 @@ def build_quant_brief(
     lines.extend(
         [
             "",
-            "> *Generated deterministically from local DalalTerminal data (₹0). Add Ollama, Gemini, OpenAI, or Groq in `F10 SET` to enable free-form LLM synthesis.*",
+            "> *Generated deterministically from local MintGrid data (₹0). Add Ollama, Gemini, OpenAI, or Groq in `F10 SET` to enable free-form LLM synthesis.*",
         ]
     )
     return "\n".join(lines)
@@ -89,7 +89,7 @@ def run_ai_query(
     ai_id, creds = providers.get_active_ai()
 
     prompt = (
-        "You are a concise Indian equity research analyst inside DalalTerminal. "
+        "You are a concise Indian equity research analyst inside MintGrid. "
         "Use ONLY the grounded market data below. Do not invent numbers. "
         "Include a short disclaimer that this is educational research, not investment advice.\n\n"
         f"{quant_brief}\n\nUser Question: {question}"

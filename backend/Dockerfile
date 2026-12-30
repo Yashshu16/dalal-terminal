@@ -3,12 +3,18 @@ FROM python:3.12-slim
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    APP_ENV=production \
+    DEBUG=false
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && useradd --create-home --shell /bin/bash appuser
 
 COPY app ./app
+RUN mkdir -p /app/data/backups && chown -R appuser:appuser /app
+
+USER appuser
 
 EXPOSE 8000
 

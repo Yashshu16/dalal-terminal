@@ -12,7 +12,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ activeView, activeSymbol, 
   return (
     <footer className="flex h-6 shrink-0 items-center justify-between border-t border-terminal-border bg-[#070a0f] px-3 text-[10px] select-none">
       <div className="num flex items-center gap-3 text-terminal-muted">
-        <span className="text-terminal-amber font-semibold">DALAL TERMINAL v2.0</span>
+        <span className="text-terminal-amber font-semibold">MINTGRID v2.1</span>
         <span className="text-terminal-border">|</span>
         <span>VIEW: {activeView.toUpperCase()}</span>
         <span className="hidden sm:inline text-terminal-border">|</span>

@@ -1,10 +1,9 @@
-﻿# DalalTerminal one-command launcher for Windows PowerShell
+﻿# MintGrid one-command launcher for Windows PowerShell
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-Write-Host "Starting DalalTerminal (₹0 zero-key local mode)..." -ForegroundColor Yellow
+Write-Host "Starting MintGrid (₹0 zero-key local mode)..." -ForegroundColor Yellow
 
-# Backend setup
 $venvPy = Join-Path $root "backend\.venv\Scripts\python.exe"
 if (-not (Test-Path $venvPy)) {
     Write-Host "Creating Python virtual environment..." -ForegroundColor Cyan
@@ -12,7 +11,6 @@ if (-not (Test-Path $venvPy)) {
     & $venvPy -m pip install -r (Join-Path $root "backend\requirements.txt")
 }
 
-# Frontend setup
 if (-not (Test-Path (Join-Path $root "frontend\node_modules"))) {
     Write-Host "Installing frontend packages..." -ForegroundColor Cyan
     Push-Location (Join-Path $root "frontend")

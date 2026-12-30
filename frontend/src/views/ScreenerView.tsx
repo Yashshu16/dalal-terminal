@@ -73,7 +73,7 @@ export const ScreenerView: React.FC<ScreenerViewProps> = ({ onSelectSymbol }) =>
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'dalal-terminal-screener.csv';
+    a.download = 'mintgrid-screener.csv';
     a.click();
     URL.revokeObjectURL(url);
   };

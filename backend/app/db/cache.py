@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 
+from app.services.security import restrict_file_permissions
+
 class SQLiteTTLCache:
     """Lightweight thread-safe SQLite key/value cache with per-entry TTL."""
 
@@ -16,6 +18,7 @@ class SQLiteTTLCache:
         self._lock = threading.Lock()
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
+        restrict_file_permissions(db_path)
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=5.0, check_same_thread=False)

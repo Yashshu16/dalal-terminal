@@ -35,7 +35,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectSymbol, onNa
   }
 
   if (!overview) {
-    return <div className="num p-6 text-xs text-terminal-amber">Loading Dalal Street market pulse...</div>;
+    return <div className="num p-6 text-xs text-terminal-amber">Loading MintGrid market pulse...</div>;
   }
 
   const totalBreadth = overview.breadth.advancers + overview.breadth.decliners + overview.breadth.unchanged;

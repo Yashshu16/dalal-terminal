@@ -1,6 +1,6 @@
 """Pluggable Indian broker adapter interfaces (BYO-key extension points).
 
-DalalTerminal runs at zero cost using public/free data feeds by default.
+MintGrid runs at zero cost using public/free data feeds by default.
 To plug in live WebSocket ticks for personal use, implement ``BrokerFeedAdapter``
 with your own credentials in ``.env`` (never commit real API keys to Git).
 """
